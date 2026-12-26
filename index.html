@@ -1,254 +1,587 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Booth Designer</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101722;color:#fff;font-family:Tahoma,Arial}
-header{padding:18px;background:#172536;text-align:center}
-header h2{margin:0;color:#7dd3fc}
-main{padding:14px;max-width:900px;margin:auto}
-.panel{background:#1b2939;padding:16px;border-radius:14px;margin-bottom:14px}
-label{display:block;margin:12px 0 6px}
-input,select,button{width:100%;padding:12px;border:1px solid #526477;border-radius:8px;background:#101c2a;color:white;font-size:16px}
-button{background:#087eae;border:0;margin-top:12px;font-weight:bold}
-#viewer{height:430px;background:#e8edf2;border-radius:12px;overflow:hidden}
-.note{font-size:12px;color:#bdc9d6;line-height:1.8}
-#status{color:#7dd3fc;margin-top:10px}
+body{margin:0;background:#101827;color:#eef3fb;font-family:Tahoma,Arial,sans-serif}
+header{padding:16px;background:#17243a;text-align:center;border-bottom:1px solid #34445e}
+header h2{margin:0 0 6px;color:#65c8ff}
+header small{color:#aabbd0}
+.app{padding:12px;max-width:1100px;margin:auto}
+.panel{background:#1b2940;padding:13px;border-radius:12px;margin-bottom:12px}
+h3{margin:4px 0 12px;color:#79d1ff;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+label{font-size:12px;color:#c6d5e8;display:block;margin-bottom:5px}
+input,select,button{width:100%;padding:10px;border-radius:8px;border:1px solid #40536e;background:#101b2c;color:white;font-size:14px}
+input[type=checkbox]{width:auto;transform:scale(1.2)}
+button{background:#087eb9;border:0;font-weight:bold;cursor:pointer;margin-top:5px}
+button.secondary{background:#34445e}
+button.danger{background:#a33d4b}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px}
+.tabs button{font-size:12px;padding:12px 3px;background:#34445e}
+.tabs button.active{background:#087eb9}
+.view{display:none}
+.view.active{display:block}
+#scene{height:390px;width:100%;display:block;background:#101b2c;border-radius:10px;touch-action:none}
+#drawing{width:100%;height:390px;background:#fff;border-radius:10px;display:block}
+.note{font-size:11px;color:#aabbd0;line-height:1.9}
+.rowcheck{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{border:1px solid #40536e;padding:8px;text-align:center}
+th{background:#263b57}
+#status{font-size:12px;color:#ffce72;line-height:1.8}
+.itemlist{display:flex;flex-wrap:wrap;gap:6px}
+.itemlist button{width:auto;padding:8px 12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
 <header>
 <h2>AI Booth Designer</h2>
-<p>طراحی هوشمند غرفه نمایشگاهی</p>
+<small>طراحی هوشمند غرفه نمایشگاهی</small>
 </header>
-<main>
+
+<div class="app">
 <div class="panel">
-<h3>مشخصات غرفه</h3>
+<h3>۱. مشخصات غرفه</h3>
+<div class="grid">
+<div><label>عرض غرفه (متر)</label><input id="width" type="number" value="6" min="2" max="30" step=".5"></div>
+<div><label>عمق غرفه (متر)</label><input id="depth" type="number" value="4" min="2" max="30" step=".5"></div>
+<div><label>ارتفاع (متر)</label><input id="height" type="number" value="3.5" min="2" max="8" step=".1"></div>
+<div><label>تعداد ضلع باز</label>
+<select id="openSides">
+<option value="1">یک ضلع باز</option>
+<option value="2" selected>دو ضلع باز</option>
+<option value="3">سه ضلع باز</option>
+<option value="4">چهار ضلع باز</option>
+</select></div>
+</div>
+<button id="build">ساخت / به‌روزرسانی غرفه</button>
+</div>
 
-<label>عرض غرفه (متر)</label>
-<input id="w" type="number" value="12" min="2" max="30" step="0.5">
+<div class="panel">
+<h3>۲. افزودن تجهیزات</h3>
+<div class="actions">
+<button data-add="counter">کانتر پذیرش</button>
+<button data-add="meeting">اتاق جلسه</button>
+<button data-add="storage">انبار</button>
+<button data-add="shelf">قفسه</button>
+<button data-add="showcase">ویترین</button>
+<button data-add="screen">نمایشگر</button>
+<button data-add="table">میز جلسه</button>
+<button data-add="sofa">مبلمان</button>
+</div>
+<p class="note">برای جابه‌جایی تجهیزات، روی آن‌ها در مدل سه‌بعدی لمس کن و انگشتت را حرکت بده. برای حذف وسیله انتخاب‌شده از دکمه حذف استفاده کن.</p>
+</div>
 
-<label>عمق غرفه (متر)</label>
-<input id="d" type="number" value="10" min="2" max="30" step="0.5">
+<div class="panel">
+<h3>۳. تنظیم وسیله انتخاب‌شده</h3>
+<div class="grid">
+<div><label>نام وسیله</label><input id="selectedName" readonly placeholder="وسیله‌ای انتخاب نشده"></div>
+<div><label>عرض (متر)</label><input id="objW" type="number" min=".2" max="20" step=".1" value="1"></div>
+<div><label>عمق (متر)</label><input id="objD" type="number" min=".2" max="20" step=".1" value=".5"></div>
+<div><label>ارتفاع (متر)</label><input id="objH" type="number" min=".2" max="10" step=".1" value="1"></div>
+<div><label>موقعیت X</label><input id="objX" type="number" step=".1" value="0"></div>
+<div><label>موقعیت Z</label><input id="objZ" type="number" step=".1" value="0"></div>
+<div><label>متریال</label>
+<select id="material">
+<option value="wood">MDF چوبی</option>
+<option value="white">MDF سفید</option>
+<option value="black">MDF مشکی</option>
+<option value="glass">شیشه</option>
+<option value="metal">فلز</option>
+<option value="red">رنگ قرمز</option>
+<option value="blue">رنگ آبی</option>
+</select></div>
+<div><label>چرخش</label>
+<select id="rotation"><option value="0">۰ درجه</option><option value="1.5708">۹۰ درجه</option><option value="3.1416">۱۸۰ درجه</option><option value="4.7124">۲۷۰ درجه</option></select>
+</div>
+</div>
+<div class="actions">
+<button id="apply">اعمال تغییرات</button>
+<button id="delete" class="danger">حذف وسیله انتخاب‌شده</button>
+</div>
+<div id="status">هنوز وسیله‌ای انتخاب نشده است.</div>
+</div>
 
-<label>ارتفاع غرفه (متر)</label>
-<input id="h" type="number" value="4" min="2" max="8" step="0.5">
+<div class="panel">
+<div class="tabs">
+<button class="active" data-tab="three">سه‌بعدی</button>
+<button data-tab="plan">پلان</button>
+<button data-tab="elevation">نماها</button>
+<button data-tab="report">گزارش</button>
+</div>
 
-<label>تعداد ضلع‌های باز</label>
-<select id="open">
-<option value="4">چهار طرف باز</option>
-<option value="3" selected>سه طرف باز</option>
-<option value="2">دو طرف باز</option>
-<option value="1">یک طرف باز</option>
+<div class="view active" id="three">
+<canvas id="scene"></canvas>
+<p class="note">برای چرخاندن مدل انگشت خود را روی صفحه حرکت بده. برای بزرگ‌نمایی از دو انگشت استفاده کن.</p>
+</div>
+
+<div class="view" id="plan">
+<h3>پلان از بالا</h3>
+<canvas id="drawing" width="900" height="600"></canvas>
+</div>
+
+<div class="view" id="elevation">
+<h3>نمای غرفه</h3>
+<select id="viewSide">
+<option value="front">نمای جلو</option>
+<option value="back">نمای پشت</option>
+<option value="left">نمای چپ</option>
+<option value="right">نمای راست</option>
 </select>
-
-<label>
-<input id="counter" type="checkbox" checked style="width:auto">
-اضافه کردن کانتر پذیرش
-</label>
-<h3>امکانات داخلی غرفه</h3>
-
-<label>
-<input id="meeting" type="checkbox" style="width:auto">
-اضافه کردن اتاق جلسه
-</label>
-
-<label>عرض اتاق جلسه (متر)</label>
-<input id="meetingW" type="number" value="4" min="2" max="8" step="0.5">
-
-<label>عمق اتاق جلسه (متر)</label>
-<input id="meetingD" type="number" value="3" min="2" max="8" step="0.5">
-
-<label>
-<input id="storage" type="checkbox" style="width:auto">
-اضافه کردن انبار
-</label>
-
-<label>عرض انبار (متر)</label>
-<input id="storageW" type="number" value="2" min="1" max="5" step="0.5">
-
-<label>عمق انبار (متر)</label>
-<input id="storageD" type="number" value="2" min="1" max="5" step="0.5">
-<button id="buildButton">ساخت مدل سه‌بعدی</button>
-  <p id="status">آماده طراحی</p>
-<p class="note">برای چرخاندن مدل انگشت خود را روی تصویر حرکت دهید. برای بزرگ‌نمایی دو انگشت را باز و بسته کنید.</p>
+<canvas id="drawing" width="900" height="600"></canvas>
 </div>
 
-<div class="panel">
-<h3>نمای سه‌بعدی غرفه</h3>
-<div id="viewer"></div>
+<div class="view" id="report">
+<h3>گزارش اولیه تجهیزات</h3>
+<div id="reportContent"></div>
 </div>
-</main>
-  <script type="importmap">
+</div>
+</div>
+
+<script type="importmap">
 {
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
-  }
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+ }
 }
-  </script>
+</script>
 
 <script type="module">
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 
-import {OrbitControls} from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
-
-const area=document.getElementById('viewer');
-
+const $=id=>document.getElementById(id);
+const canvas=$('scene');
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0xe8edf2);
+scene.background=new THREE.Color(0x101b2c);
 
-const camera=new THREE.PerspectiveCamera(
-45,area.clientWidth/area.clientHeight,0.1,1000
-);
-camera.position.set(14,12,16);
+const camera=new THREE.PerspectiveCamera(45,1,.1,200);
+camera.position.set(8,7,9);
 
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-renderer.setSize(area.clientWidth,area.clientHeight);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
-area.appendChild(renderer.domElement);
 
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;
-controls.target.set(0,1,0);
+controls.target.set(0,0,0);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x8995a5,2));
-
+scene.add(new THREE.HemisphereLight(0xffffff,0x59677d,2));
 const light=new THREE.DirectionalLight(0xffffff,2);
-light.position.set(10,18,10);
+light.position.set(5,10,7);
 light.castShadow=true;
 scene.add(light);
 
 const group=new THREE.Group();
 scene.add(group);
 
-function box(x,y,z,sx,sy,sz,color){
-const geometry=new THREE.BoxGeometry(sx,sy,sz);
-const material=new THREE.MeshStandardMaterial({color});
-const mesh=new THREE.Mesh(geometry,material);
-mesh.position.set(x,y,z);
-mesh.castShadow=true;
-mesh.receiveShadow=true;
-group.add(mesh);
-return mesh;
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+const dragPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+const hitPoint=new THREE.Vector3();
+
+let objects=[];
+let selected=null;
+let dragging=false;
+let dragOffset=new THREE.Vector3();
+let booth={w:6,d:4,h:3.5,open:2};
+
+const colors={
+ wood:0x9b663b,white:0xe9edf2,black:0x242a33,
+ glass:0x80cce8,metal:0x929eaa,red:0xb83c42,blue:0x2479bd
+};
+
+function mat(type){
+ return new THREE.MeshStandardMaterial({
+  color:colors[type]||colors.wood,
+  roughness:type==='glass'?.2:.75,
+  metalness:type==='metal'?.8:0,
+  transparent:type==='glass',
+  opacity:type==='glass'?.48:1
+ });
+}
+
+function box(parent,w,h,d,x,y,z,material,kind='part'){
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),material
+ );
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ mesh.userData.kind=kind;
+ parent.add(mesh);
+ return mesh;
+}
+
+function clearGroup(){
+ while(group.children.length){
+  const child=group.children[0];
+  group.remove(child);
+  child.traverse?.(o=>{
+   if(o.geometry)o.geometry.dispose();
+   if(o.material && !Array.isArray(o.material))o.material.dispose();
+  });
+ }
+ objects=[];
+ selected=null;
+ $('selectedName').value='';
+}
+
+function readBooth(){
+ const w=Number($('width').value);
+ const d=Number($('depth').value);
+ const h=Number($('height').value);
+ if(![w,d,h].every(Number.isFinite)||w<2||d<2||h<2||w>30||d>30||h>8){
+  alert('ابعاد غرفه معتبر نیست. عرض و عمق باید بین ۲ تا ۳۰ و ارتفاع بین ۲ تا ۸ متر باشد.');
+  return false;
+ }
+ booth={w,d,h,open:Number($('openSides').value)};
+ return true;
+}
+
+function wall(w,h,d,x,y,z){
+ box(group,w,h,d,x,y,z,mat('white'),'wall');
 }
 
 function buildBooth(){
-const w=Math.max(2,Number(document.getElementById('w').value)||12);
-const d=Math.max(2,Number(document.getElementById('d').value)||10);
-const h=Math.max(2,Number(document.getElementById('h').value)||4);
-const open=Number(document.getElementById('open').value);
+ if(!readBooth())return;
+ clearGroup();
+ const {w,d,h,open}=booth;
+ box(group,w,.12,d,0,-.06,0,mat('black'),'floor');
 
-group.clear();
-
-// کف غرفه
-box(0,-0.12,0,w,0.24,d,0xd7dce2);
-
-// خطوط کف
-const grid=new THREE.GridHelper(Math.max(w,d),Math.max(w,d),0x9aa7b5,0xc3cbd3);
-grid.position.y=0.01;
-group.add(grid);
-
-// دیوار پشت
-const wallColor=0xf5f0e5;
-const t=0.18;
-
-if(open<=3){
-box(0,h/2,-d/2,w,h,t,wallColor);
-}
-if(open<=2){
-box(-w/2,h/2,0,t,h,d,0xe6e1d6);
-}
-if(open<=1){
-box(w/2,h/2,0,t,h,d,0xe6e1d6);
+ const t=.12;
+ // دیوارهای غرفه: پشت و چپ/راست بر اساس تعداد اضلاع باز
+ if(open===1){
+  wall(w,h,t,0,h/2,-d/2);
+  wall(t,h,d,-w/2,h/2,0);
+  wall(t,h,d,w/2,h/2,0);
+ }else if(open===2){
+  wall(w,h,t,0,h/2,-d/2);
+  wall(t,h,d,-w/2,h/2,0);
+ }else if(open===3){
+  wall(w,h,t,0,h/2,-d/2);
+ } 
+ const grid=new THREE.GridHelper(Math.max(w,d)*2,40,0x4c617b,0x28384d);
+ grid.position.y=.01;
+ group.add(grid);
+ camera.position.set(w*1.35,h*1.5,d*1.7);
+ controls.target.set(0,h*.25,0);
+ controls.update();
+ renderReport();
+ drawPlan();
 }
 
-// ستون‌های گوشه
-const postColor=0x9b754d;
-box(-w/2+0.12,h/2,-d/2+0.12,0.24,h,0.24,postColor);
-if(open===4){
-box(w/2-0.12,h/2,-d/2+0.12,0.24,h,0.24,postColor);
-}
+function makeObject(type){
+ const names={
+ counter:'کانتر پذیرش',meeting:'اتاق جلسه',storage:'انبار',
+ shelf:'قفسه',showcase:'ویترین',screen:'نمایشگر',
+ table:'میز جلسه',sofa:'مبلمان'
+ };
+ const defaults={
+ counter:[1.5,.65,1.05],meeting:[2.5,2.2,2.5],
+ storage:[1.5,1.5,2.5],shelf:[1.2,.4,2],
+ showcase:[1.2,.5,1.1],screen:[1.2,.15,.8],
+ table:[1.4,.8,.75],sofa:[1.6,.7,.8]
+ };
+ const [w,d,h]=defaults[type];
+ const g=new THREE.Group();
+ g.userData={type,name:names[type],w,d,h,material:'wood'};
+ const m=mat(type==='screen'?'black':'wood');
 
-// کانتر پذیرش
-if(document.getElementById('counter').checked){
-box(0,0.55,d/2-1.1,2.4,1.1,0.8,0xb98c5d);
-box(0,1.12,d/2-1.1,2.4,0.08,0.8,0xf2e5d2);
-}
-
-// قاب بالایی
-if(open<=3){
-box(0,h-0.12,-d/2,w,0.24,0.25,0x8c6b48);
-}
-// اتاق جلسه
-if(document.getElementById('meeting').checked){
-const mw=Number(document.getElementById('meetingW').value);
-const md=Number(document.getElementById('meetingD').value);
-const roomH=Math.min(h,2.8);
-const x=-w/2+mw/2+0.3;
-const z=-d/2+md/2+0.3;
-
-// کف اتاق
-box(x,0.06,z,mw,0.12,md,0xb7c5d3);
-
-// دیوارها
-box(x-mw/2,roomH/2,z,0.12,roomH,md,0xe5e5e5);
-box(x+mw/2,roomH/2,z,0.12,roomH,md,0xe5e5e5);
-box(x,roomH/2,z-md/2,mw,roomH,0.12,0xe5e5e5);
-
-// دیوار پشت با بازشوی ورودی
-box(x-mw/2+0.55,roomH/2,z+md/2,mw-1.1,roomH,0.12,0xe5e5e5);
-
-// میز جلسه
-box(x,0.75,z,1.6,0.15,0.9,0x936b45);
-}
-
-// انبار
-if(document.getElementById('storage').checked){
-const sw=Number(document.getElementById('storageW').value);
-const sd=Number(document.getElementById('storageD').value);
-const sh=Math.min(h,2.5);
-const x=w/2-sw/2-0.3;
-const z=-d/2+sd/2+0.3;
-
-// کف انبار
-box(x,0.06,z,sw,0.12,sd,0xb7c5d3);
-
-// دیوارها
-box(x-sw/2,sh/2,z,0.12,sh,sd,0xd5d5d5);
-box(x+sw/2,sh/2,z,0.12,sh,sd,0xd5d5d5);
-box(x,sh/2,z-sd/2,sw,sh,0.12,0xd5d5d5);
-box(x,sh/2,z+sd/2,sw,sh,0.12,0xd5d5d5);
+ if(type==='meeting'||type==='storage'){
+  const t=.08;
+  box(g,w,h,t,0,h/2,-d/2,m);
+  box(g,t,h,d,-w/2,h/2,0,m);
+  box(g,t,h,d,w/2,h/2,0,m);
+  box(g,w,h,t,0,h/2,d/2,m);
+  box(g,w,.08,d,0,.04,0,mat('white'),'part');
+  if(type==='meeting'){
+   box(g,.9,.08,.55,0,.8,0,mat('white'),'part');
+   for(let x of [-.65,.65]){
+    box(g,.35,.45,.35,x,.45,.4,mat('black'),'part');
    }
-// متن وضعیت
-document.getElementById('status').textContent=
-'مدل ساخته شد: عرض '+w+'، عمق '+d+'، ارتفاع '+h+' متر';
-
-controls.target.set(0,h/3,0);
+  }
+ }else if(type==='shelf'){
+  box(g,w,.08,d,0,.04,0,m);
+  for(let y of [h*.33,h*.66,h-.05]){
+   box(g,w,.06,d,0,y,0,m);
+  }
+  box(g,.06,h,d,-w/2+.03,h/2,0,m);
+  box(g,.06,h,d,w/2-.03,h/2,0,m);
+ }else if(type==='showcase'){
+  box(g,w,.08,d,0,.04,0,m);
+  box(g,w,.06,d,0,h*.55,0,mat('glass'));
+  box(g,.06,h*.55,d,-w/2+.03,h*.27,0,mat('glass'));
+  box(g,.06,h*.55,d,w/2-.03,h*.27,0,mat('glass'));
+  box(g,w,h*.06,d,0,h*.95,0,m);
+ }else if(type==='screen'){
+  box(g,w,h,d,0,h/2,0,m);
+  box(g,.12,.3,.12,0,-.15,0,mat('metal'));
+ }else{
+  box(g,w,h,d,0,h/2,0,m);
+  if(type==='counter'){
+   box(g,w+.08,.08,d+.08,0,h,0,mat('white'));
+  }
+  if(type==='sofa'){
+   box(g,w,.3,d*.2,0,h+.15,d*.25,m);
+  }
+ }
+ g.position.set(0,0,0);
+ group.add(g);
+ objects.push(g);
+ selectObject(g);
+ renderReport();
 }
-  document.getElementById('buildButton').addEventListener('click', buildBooth);
+
+function selectObject(obj){
+ selected=obj;
+ $('selectedName').value=obj.userData.name;
+ $('objW').value=obj.userData.w;
+ $('objD').value=obj.userData.d;
+ $('objH').value=obj.userData.h;
+ $('objX').value=obj.position.x.toFixed(2);
+ $('objZ').value=obj.position.z.toFixed(2);
+ $('material').value=obj.userData.material||'wood';
+ $('rotation').value=String(obj.rotation.y);
+ $('status').textContent='انتخاب شد: '+obj.userData.name;
+}
+
+function applyObject(){
+ if(!selected)return alert('ابتدا یک وسیله انتخاب کن.');
+ const w=Number($('objW').value);
+ const d=Number($('objD').value);
+ const h=Number($('objH').value);
+ const x=Number($('objX').value);
+ const z=Number($('objZ').value);
+ if(![w,d,h,x,z].every(Number.isFinite)||w<=0||d<=0||h<=0||w>20||d>20||h>10){
+  alert('ابعاد واردشده معتبر نیست.');
+  return;
+ }
+ selected.position.set(x,0,z);
+ selected.rotation.y=Number($('rotation').value);
+ selected.userData.w=w;
+ selected.userData.d=d;
+ selected.userData.h=h;
+ selected.userData.material=$('material').value;
+ rebuildSelected();
+ selectObject(selected);
+ checkBounds();
+ renderReport();
+ drawPlan();
+}
+
+function rebuildSelected(){
+ const obj=selected;
+ const data={...obj.userData};
+ const pos=obj.position.clone();
+ const rot=obj.rotation.y;
+ const type=data.type;
+ const index=objects.indexOf(obj);
+ group.remove(obj);
+ objects.splice(index,1);
+ makeObject(type);
+ const fresh=selected;
+ fresh.position.copy(pos);
+ fresh.rotation.y=rot;
+ fresh.userData={...data};
+ // اندازه جدید در هندسه پایه با مقیاس اعمال می‌شود
+ const base={
+ counter:[1.5,.65,1.05],meeting:[2.5,2.2,2.5],
+ storage:[1.5,1.5,2.5],shelf:[1.2,.4,2],
+ showcase:[1.2,.5,1.1],screen:[1.2,.15,.8],
+ table:[1.4,.8,.75],sofa:[1.6,.7,.8]
+ }[type];
+ fresh.scale.set(data.w/base[0],data.h/base[2],data.d/base[1]);
+ selectObject(fresh);
+}
+
+function checkBounds(){
+ if(!selected)return;
+ const w=selected.userData.w;
+ const d=selected.userData.d;
+ const x=selected.position.x;
+ const z=selected.position.z;
+ const out=Math.abs(x)+w/2>booth.w/2||Math.abs(z)+d/2>booth.d/2;
+ $('status').textContent=out?
+ 'هشدار: وسیله از محدوده غرفه خارج شده است.':
+ 'موقعیت وسیله داخل محدوده غرفه است.';
+ $('status').style.color=out?'#ff8b8b':'#8de0a5';
+}
+
+function deleteSelected(){
+ if(!selected)return;
+ group.remove(selected);
+ objects=objects.filter(o=>o!==selected);
+ selected=null;
+ $('selectedName').value='';
+ $('status').textContent='وسیله حذف شد.';
+ renderReport();
+ drawPlan();
+}
+
+document.querySelectorAll('[data-add]').forEach(btn=>{
+ btn.addEventListener('click',()=>makeObject(btn.dataset.add));
+});
+$('build').addEventListener('click',buildBooth);
+$('apply').addEventListener('click',applyObject);
+$('delete').addEventListener('click',deleteSelected);
 
 function resize(){
-const width=area.clientWidth;
-const height=area.clientHeight;
-camera.aspect=width/height;
-camera.updateProjectionMatrix();
-renderer.setSize(width,height);
+ const w=canvas.clientWidth;
+ const h=canvas.clientHeight;
+ renderer.setSize(w,h,false);
+ camera.aspect=w/h;
+ camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',resize);
+resize();
+
+function getPointer(e){
+ const r=canvas.getBoundingClientRect();
+ pointer.x=((e.clientX-r.left)/r.width)*2-1;
+ pointer.y=-((e.clientY-r.top)/r.height)*2+1;
+ raycaster.setFromCamera(pointer,camera);
 }
 
-window.addEventListener('resize',resize);
+canvas.addEventListener('pointerdown',e=>{
+ getPointer(e);
+ const hits=raycaster.intersectObjects(objects,true);
+ if(hits.length){
+  let obj=hits[0].object;
+  while(obj.parent!==group && obj.parent)obj=obj.parent;
+  if(objects.includes(obj)){
+   selectObject(obj);
+   dragging=true;
+   controls.enabled=false;
+   raycaster.ray.intersectPlane(dragPlane,hitPoint);
+   dragOffset.copy(obj.position).sub(hitPoint);
+   canvas.setPointerCapture(e.pointerId);
+  }
+ }else{
+  const floorHits=raycaster.intersectObjects(group.children,true);
+  const objectHit=floorHits.find(h=>objects.includes(h.object));
+  if(!objectHit)selected=null;
+ }
+});
+
+canvas.addEventListener('pointermove',e=>{
+ if(!dragging||!selected)return;
+ getPointer(e);
+ if(raycaster.ray.intersectPlane(dragPlane,hitPoint)){
+  selected.position.x=hitPoint.x+dragOffset.x;
+  selected.position.z=hitPoint.z+dragOffset.z;
+  $('objX').value=selected.position.x.toFixed(2);
+  $('objZ').value=selected.position.z.toFixed(2);
+  checkBounds();
+  drawPlan();
+ }
+});
+function stopDrag(){
+ dragging=false;
+ controls.enabled=true;
+}
+canvas.addEventListener('pointerup',stopDrag);
+canvas.addEventListener('pointercancel',stopDrag);
+
+function renderReport(){
+ const names={
+ counter:'کانتر',meeting:'اتاق جلسه',storage:'انبار',
+ shelf:'قفسه',showcase:'ویترین',screen:'نمایشگر',
+ table:'میز',sofa:'مبلمان'
+ };
+ let html='<table><tr><th>ردیف</th><th>وسیله</th><th>ابعاد (متر)</th><th>متریال</th></tr>';
+ objects.forEach((o,i)=>{
+  const u=o.userData;
+  html+=`<tr><td>${i+1}</td><td>${names[u.type]}</td><td>${u.w} × ${u.d} × ${u.h}</td><td>${u.material||'چوب'}</td></tr>`;
+ });
+ html+='</table>';
+ const area=booth.w*booth.d;
+ html+=`<p>مساحت غرفه: ${area.toFixed(2)} مترمربع</p>`;
+ html+=`<p>تعداد تجهیزات: ${objects.length}</p>`;
+ html+='<p class="note">این گزارش فهرست اولیه تجهیزات است. محاسبه دقیق ورق، نوار لبه، پرت برش و اتصالات هنوز در آن لحاظ نشده است.</p>';
+ $('reportContent').innerHTML=html;
+}
+
+function drawPlan(){
+ const c=document.querySelector('#plan canvas');
+ if(!c)return;
+ const ctx=c.getContext('2d');
+ c.width=900;c.height=600;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,900,600);
+ const scale=Math.min(650/booth.w,400/booth.d);
+ const ox=450,oy=300;
+ ctx.strokeStyle='#333';ctx.lineWidth=5;
+ ctx.strokeRect(ox-booth.w*scale/2,oy-booth.d*scale/2,booth.w*scale,booth.d*scale);
+ ctx.fillStyle='#2479bd';
+ objects.forEach(o=>{
+  const u=o.userData;
+  ctx.save();
+  ctx.translate(ox+o.position.x*scale,oy+o.position.z*scale);
+  ctx.rotate(-o.rotation.y);
+  ctx.fillRect(-u.w*scale/2,-u.d*scale/2,u.w*scale,u.d*scale);
+  ctx.strokeStyle='#102030';ctx.lineWidth=2;
+  ctx.strokeRect(-u.w*scale/2,-u.d*scale/2,u.w*scale,u.d*scale);
+  ctx.restore();
+ });
+ ctx.fillStyle='#111';ctx.font='20px Tahoma';ctx.textAlign='center';
+ ctx.fillText('عرض: '+booth.w+' متر',450,55);
+ ctx.save();ctx.translate(850,300);ctx.rotate(-Math.PI/2);
+ ctx.fillText('عمق: '+booth.d+' متر',0,0);ctx.restore();
+}
+
+function drawElevation(){
+ const c=document.querySelector('#elevation canvas');
+ if(!c)return;
+ const ctx=c.getContext('2d');
+ c.width=900;c.height=600;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,900,600);
+ const side=$('viewSide').value;
+ const horizontal=(side==='front'||side==='back')?booth.w:booth.d;
+ const scale=Math.min(700/horizontal,400/booth.h);
+ const ox=450,base=500;
+ ctx.strokeStyle='#333';ctx.lineWidth=4;
+ ctx.strokeRect(ox-horizontal*scale/2,base-booth.h*scale,horizontal*scale,booth.h*scale);
+ ctx.fillStyle='#2479bd';
+ objects.forEach(o=>{
+  const u=o.userData;
+  let pos=(side==='front'||side==='back')?o.position.x:o.position.z;
+  if(side==='back'||side==='left')pos=-pos;
+  const x=ox+pos*scale;
+  const y=base-u.h*scale;
+  ctx.fillRect(x-u.w*scale/2,y,u.w*scale,u.h*scale);
+  ctx.strokeStyle='#152a40';ctx.lineWidth=2;
+  ctx.strokeRect(x-u.w*scale/2,y,u.w*scale,u.h*scale);
+ });
+ ctx.fillStyle='#111';ctx.font='20px Tahoma';ctx.textAlign='center';
+ ctx.fillText('ارتفاع غرفه: '+booth.h+' متر',450,50);
+ ctx.fillText('عرض این نما: '+horizontal+' متر',450,560);
+}
+
+document.querySelectorAll('[data-tab]').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  btn.classList.add('active');
+  $(btn.dataset.tab).classList.add('active');
+  if(btn.dataset.tab==='plan')drawPlan();
+  if(btn.dataset.tab==='elevation')drawElevation();
+  if(btn.dataset.tab==='report')renderReport();
+ });
+});
+$('viewSide').addEventListener('change',drawElevation);
 
 function animate(){
-requestAnimationFrame(animate);
-controls.update();
-renderer.render(scene,camera);
+ requestAnimationFrame(animate);
+ controls.update();
+ renderer.render(scene,camera);
 }
-
 buildBooth();
 animate();
 </script>
