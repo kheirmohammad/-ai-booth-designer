@@ -49,7 +49,29 @@ button{background:#087eae;border:0;margin-top:12px;font-weight:bold}
 <input id="counter" type="checkbox" checked style="width:auto">
 اضافه کردن کانتر پذیرش
 </label>
+<h3>امکانات داخلی غرفه</h3>
 
+<label>
+<input id="meeting" type="checkbox" style="width:auto">
+اضافه کردن اتاق جلسه
+</label>
+
+<label>عرض اتاق جلسه (متر)</label>
+<input id="meetingW" type="number" value="4" min="2" max="8" step="0.5">
+
+<label>عمق اتاق جلسه (متر)</label>
+<input id="meetingD" type="number" value="3" min="2" max="8" step="0.5">
+
+<label>
+<input id="storage" type="checkbox" style="width:auto">
+اضافه کردن انبار
+</label>
+
+<label>عرض انبار (متر)</label>
+<input id="storageW" type="number" value="2" min="1" max="5" step="0.5">
+
+<label>عمق انبار (متر)</label>
+<input id="storageD" type="number" value="2" min="1" max="5" step="0.5">
 <button id="buildButton">ساخت مدل سه‌بعدی</button>
   <p id="status">آماده طراحی</p>
 <p class="note">برای چرخاندن مدل انگشت خود را روی تصویر حرکت دهید. برای بزرگ‌نمایی دو انگشت را باز و بسته کنید.</p>
@@ -163,7 +185,46 @@ box(0,1.12,d/2-1.1,2.4,0.08,0.8,0xf2e5d2);
 if(open<=3){
 box(0,h-0.12,-d/2,w,0.24,0.25,0x8c6b48);
 }
+// اتاق جلسه
+if(document.getElementById('meeting').checked){
+const mw=Number(document.getElementById('meetingW').value);
+const md=Number(document.getElementById('meetingD').value);
+const roomH=Math.min(h,2.8);
+const x=-w/2+mw/2+0.3;
+const z=-d/2+md/2+0.3;
 
+// کف اتاق
+box(x,0.06,z,mw,0.12,md,0xb7c5d3);
+
+// دیوارها
+box(x-mw/2,roomH/2,z,0.12,roomH,md,0xe5e5e5);
+box(x+mw/2,roomH/2,z,0.12,roomH,md,0xe5e5e5);
+box(x,roomH/2,z-md/2,mw,roomH,0.12,0xe5e5e5);
+
+// دیوار پشت با بازشوی ورودی
+box(x-mw/2+0.55,roomH/2,z+md/2,mw-1.1,roomH,0.12,0xe5e5e5);
+
+// میز جلسه
+box(x,0.75,z,1.6,0.15,0.9,0x936b45);
+}
+
+// انبار
+if(document.getElementById('storage').checked){
+const sw=Number(document.getElementById('storageW').value);
+const sd=Number(document.getElementById('storageD').value);
+const sh=Math.min(h,2.5);
+const x=w/2-sw/2-0.3;
+const z=-d/2+sd/2+0.3;
+
+// کف انبار
+box(x,0.06,z,sw,0.12,sd,0xb7c5d3);
+
+// دیوارها
+box(x-sw/2,sh/2,z,0.12,sh,sd,0xd5d5d5);
+box(x+sw/2,sh/2,z,0.12,sh,sd,0xd5d5d5);
+box(x,sh/2,z-sd/2,sw,sh,0.12,0xd5d5d5);
+box(x,sh/2,z+sd/2,sw,sh,0.12,0xd5d5d5);
+   }
 // متن وضعیت
 document.getElementById('status').textContent=
 'مدل ساخته شد: عرض '+w+'، عمق '+d+'، ارتفاع '+h+' متر';
