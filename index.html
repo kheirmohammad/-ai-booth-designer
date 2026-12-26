@@ -50,8 +50,8 @@ button{background:#087eae;border:0;margin-top:12px;font-weight:bold}
 اضافه کردن کانتر پذیرش
 </label>
 
-<button onclick="buildBooth()">ساخت مدل سه‌بعدی</button>
-<p id="status">آماده طراحی</p>
+<button id="buildButton">ساخت مدل سه‌بعدی</button>
+  <p id="status">آماده طراحی</p>
 <p class="note">برای چرخاندن مدل انگشت خود را روی تصویر حرکت دهید. برای بزرگ‌نمایی دو انگشت را باز و بسته کنید.</p>
 </div>
 
@@ -170,7 +170,7 @@ document.getElementById('status').textContent=
 
 controls.target.set(0,h/3,0);
 }
-  window.buildBooth = buildBooth;
+  document.getElementById('buildButton').addEventListener('click', buildBooth);
 
 function resize(){
 const width=area.clientWidth;
